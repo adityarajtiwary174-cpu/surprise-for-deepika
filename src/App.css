@@ -1,0 +1,709 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500;1,700&family=Noto+Serif+Devanagari:wght@500;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 20%,
+    #3a0d2e 0%,
+    #1c071b 52%,
+    #0c030e 100%
+  );
+  font-family: 'Lora', 'Noto Serif Devanagari', Georgia, serif;
+  color: #fff6fa;
+}
+
+.app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Fullscreen Three.js Canvas */
+.three-canvas-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* Optional Music Pill */
+.music-pill {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 40;
+  border: 1px solid rgba(255, 214, 150, 0.45);
+  background: rgba(36, 9, 28, 0.65);
+  backdrop-filter: blur(10px);
+  color: #ffe8b8;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-style: italic;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.music-pill:hover {
+  transform: translateY(-1px);
+  background: rgba(65, 16, 48, 0.85);
+}
+
+/* UI Overlay Container */
+.ui-layer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 16px 16px 26px;
+  pointer-events: none;
+}
+
+.ui-layer.stage-card {
+  justify-content: center;
+  padding: 16px;
+}
+
+.ui-layer.stage-shayari {
+  justify-content: space-between;
+  padding: 20px 16px 22px;
+}
+
+/* ================= TYPOGRAPHY & 3D DEPTH ================= */
+.romantic-text {
+  font-family: 'Lora', 'Noto Serif Devanagari', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.62;
+  letter-spacing: 0.015em;
+  color: #fff6fa;
+  text-shadow: 0 1px 0 rgba(255, 195, 220, 0.28),
+    0 2px 4px rgba(15, 2, 12, 0.65), 0 6px 18px rgba(255, 77, 133, 0.22);
+}
+
+.lead-text {
+  font-size: clamp(1.02rem, 2.5vw, 1.24rem);
+  text-align: center;
+}
+
+.typing-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: #ffd166;
+  font-style: normal;
+  animation: cursorBlink 0.75s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Interactive Highlighted Words (Glow + Bounce on tap/hover) */
+.magic-word {
+  display: inline-block;
+  padding: 0 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  pointer-events: auto;
+  background: linear-gradient(135deg, #ffe58f 0%, #ff9ec4 55%, #ffd166 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(255, 122, 168, 0.65));
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.22s ease;
+}
+
+.magic-word:hover {
+  transform: translateY(-3px) scale(1.08);
+  filter: drop-shadow(0 4px 14px rgba(255, 209, 102, 0.95));
+}
+
+.magic-word.is-bouncing {
+  animation: magicBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes magicBounce {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  35% {
+    transform: scale(1.22) translateY(-7px);
+  }
+  70% {
+    transform: scale(0.95) translateY(1px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ================= GLASSMORPHISM 3D CARDS ================= */
+.glass-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 580px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(64, 14, 48, 0.76),
+    rgba(24, 6, 22, 0.84)
+  );
+  border: 1.5px solid rgba(255, 198, 222, 0.32);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52), 0 0 28px rgba(255, 77, 133, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  text-align: center;
+}
+
+.compact-pill {
+  max-width: 440px;
+  padding: 14px 22px;
+  border-radius: 999px;
+}
+
+.clickable-card {
+  cursor: pointer;
+}
+
+/* Speech Bubble for Stage 3A Kitten */
+.speech-bubble {
+  position: relative;
+  pointer-events: auto;
+  width: 100%;
+  max-width: 500px;
+  padding: 20px 24px;
+  border-radius: 26px;
+  background: linear-gradient(
+    145deg,
+    rgba(84, 18, 56, 0.85),
+    rgba(34, 9, 28, 0.88)
+  );
+  border: 1.5px solid rgba(255, 180, 212, 0.45);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(255, 90, 145, 0.24);
+  text-align: center;
+}
+
+.speech-tail {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 22px;
+  height: 22px;
+  background: rgba(84, 18, 56, 0.9);
+  border-left: 1.5px solid rgba(255, 180, 212, 0.45);
+  border-top: 1.5px solid rgba(255, 180, 212, 0.45);
+}
+
+/* ================= 3D EXTRUDED TACTILE GLOSSY BUTTONS ================= */
+.btn-row {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-3d {
+  position: relative;
+  pointer-events: auto;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 12px 26px;
+  border-radius: 16px;
+  font-family: 'Lora', 'Noto Serif Devanagari', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.04rem;
+  letter-spacing: 0.02em;
+  color: #fff;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Glossy Top Highlight */
+.btn-3d::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6%;
+  width: 88%;
+  height: 44%;
+  border-radius: 14px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.46),
+    rgba(255, 255, 255, 0.04)
+  );
+  pointer-events: none;
+}
+
+.btn-rose {
+  background: linear-gradient(180deg, #ff5e95 0%, #d91b5c 100%);
+  box-shadow: 0 6px 0 #8a0c38, 0 12px 22px rgba(217, 27, 92, 0.45),
+    inset 0 1px 1px rgba(255, 220, 235, 0.7);
+  text-shadow: 0 2px 4px rgba(95, 6, 36, 0.65);
+}
+
+.btn-rose:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #8a0c38, 0 16px 28px rgba(255, 77, 133, 0.55);
+}
+
+.btn-rose:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #8a0c38, 0 5px 10px rgba(217, 27, 92, 0.4);
+}
+
+.btn-gold {
+  color: #3b1700;
+  background: linear-gradient(180deg, #ffe792 0%, #f0a828 100%);
+  box-shadow: 0 6px 0 #9e6208, 0 12px 24px rgba(240, 168, 40, 0.42),
+    inset 0 1px 1px rgba(255, 252, 230, 0.85);
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
+}
+
+.btn-gold:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #9e6208, 0 16px 28px rgba(255, 209, 102, 0.55);
+}
+
+.btn-gold:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #9e6208, 0 5px 10px rgba(240, 168, 40, 0.4);
+}
+
+/* Stage 2 Quiz Options */
+.quiz-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.16);
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  color: #ffe394;
+  font-style: italic;
+  font-size: 0.86rem;
+}
+
+.quiz-question {
+  font-size: clamp(1.04rem, 2.4vw, 1.24rem);
+  margin-bottom: 14px;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.btn-option {
+  padding: 11px 14px;
+  font-size: 0.98rem;
+  background: linear-gradient(180deg, #6d2254 0%, #451034 100%);
+  box-shadow: 0 5px 0 #26061d, 0 8px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 200, 230, 0.35);
+}
+
+.btn-option:hover {
+  background: linear-gradient(180deg, #872b68 0%, #591643 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #26061d, 0 12px 22px rgba(255, 77, 133, 0.28);
+}
+
+.btn-option:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #26061d;
+}
+
+.shake-error {
+  animation: btnShake 0.45s ease-in-out;
+  background: linear-gradient(180deg, #d93848 0%, #8f1622 100%) !important;
+}
+
+@keyframes btnShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(8px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.wrong-alert {
+  margin-top: 12px;
+  font-size: 0.96rem;
+  color: #ffd1dc;
+  background: rgba(200, 30, 60, 0.28);
+  border: 1px solid rgba(255, 120, 145, 0.45);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.unlock-text {
+  font-size: 1.12rem;
+  margin-bottom: 8px;
+}
+
+.unlock-sub {
+  font-size: 1rem;
+  color: #ffe394;
+}
+
+/* Stage 4B Royal Gate Tap Overlay */
+.gate-tap-overlay {
+  pointer-events: auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pulse-border {
+  animation: pulseGlow 2.2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5),
+      0 0 22px rgba(255, 209, 102, 0.25);
+  }
+  50% {
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5),
+      0 0 38px rgba(255, 209, 102, 0.62);
+  }
+}
+
+/* Stage 6 Cake Celebration */
+.celebration-title {
+  font-size: clamp(1.3rem, 3.6vw, 1.85rem);
+  color: #ffe699;
+  text-shadow: 0 2px 0 #8a1640, 0 0 24px rgba(255, 209, 102, 0.8);
+}
+
+/* ================= STAGE 7: 3D UNROLLING ROYAL SCROLL CARD ================= */
+.scroll-stage-wrap {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 630px;
+  max-height: 92vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.royal-scroll-3d {
+  width: 100%;
+  transition: transform 0.18s ease-out;
+  transform-style: preserve-3d;
+  animation: scrollUnroll 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes scrollUnroll {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(28deg) scaleY(0.18);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotateX(0deg) scaleY(1);
+  }
+}
+
+.scroll-roller {
+  height: 22px;
+  width: 104%;
+  margin-left: -2%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    #fff0b5 0%,
+    #d6992c 45%,
+    #784805 85%,
+    #c98c24 100%
+  );
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55),
+    inset 0 2px 3px rgba(255, 255, 255, 0.7);
+  position: relative;
+  z-index: 3;
+}
+
+.scroll-parchment {
+  position: relative;
+  max-height: 78vh;
+  overflow-y: auto;
+  padding: 24px 28px 26px;
+  background: radial-gradient(
+    circle at 50% 0%,
+    #fff7e6 0%,
+    #f8e4c1 65%,
+    #ecd0a1 100%
+  );
+  border-left: 4px solid #c9922c;
+  border-right: 4px solid #c9922c;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.62),
+    inset 0 0 36px rgba(138, 76, 16, 0.24);
+  text-align: center;
+}
+
+.scroll-parchment .romantic-text {
+  color: #4a1428;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.scroll-parchment .magic-word {
+  background: linear-gradient(135deg, #c9124b 0%, #8f0b36 55%, #b86e00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 4px rgba(185, 20, 70, 0.35));
+}
+
+.scroll-ornament {
+  color: #b57a16;
+  font-size: 1.15rem;
+  letter-spacing: 8px;
+  margin-bottom: 8px;
+}
+
+.scroll-title {
+  font-size: clamp(1.32rem, 3.3vw, 1.75rem);
+  margin-bottom: 8px;
+  color: #9e103d !important;
+}
+
+.scroll-subtitle {
+  font-size: clamp(1.02rem, 2.5vw, 1.2rem);
+  margin-bottom: 14px;
+  color: #6b1d38 !important;
+}
+
+.scroll-message {
+  font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+  line-height: 1.75;
+  margin-bottom: 18px;
+}
+
+.scroll-callout {
+  font-weight: 700 !important;
+  font-size: clamp(0.98rem, 2.3vw, 1.12rem);
+  color: #8f0d36 !important;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(185, 24, 76, 0.08);
+  border: 1px dashed rgba(176, 36, 78, 0.4);
+}
+
+/* ================= STAGE 8: SHAYARI + KITTEN THANK YOU FINALE ================= */
+.shayari-layout {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.shayari-card {
+  max-width: 600px;
+  padding: 18px 24px;
+  margin-top: 8px;
+}
+
+.shayari-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shayari-line {
+  font-size: clamp(0.98rem, 2.4vw, 1.18rem);
+  min-height: 1.5em;
+}
+
+.love-highlight-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 200, 220, 0.28);
+}
+
+.love-highlight {
+  font-size: clamp(1.18rem, 3vw, 1.5rem);
+  color: #ffe394;
+  text-shadow: 0 2px 0 rgba(120, 10, 48, 0.8), 0 0 20px rgba(255, 90, 145, 0.65);
+}
+
+.thank-you-finale {
+  pointer-events: auto;
+  padding: 10px 30px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(84, 16, 56, 0.84),
+    rgba(34, 6, 28, 0.88)
+  );
+  border: 1.5px solid rgba(255, 209, 102, 0.55);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 26px rgba(255, 77, 133, 0.35);
+}
+
+.thank-you-text {
+  font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+}
+
+/* Entrance Animations */
+.fade-in-up {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pop-in {
+  animation: popIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 520px) {
+  .glass-card,
+  .speech-bubble {
+    padding: 16px 16px;
+  }
+  .scroll-parchment {
+    padding: 18px 18px 20px;
+  }
+  .options-grid {
+    gap: 9px;
+  }
+  .btn-3d {
+    padding: 10px 18px;
+    font-size: 0.96rem;
+  }
+}
+/* ===== Highlighted Words Crisp & Dark/Bright Visibility Fix ===== */
+.magic-word {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #ffe066 !important;
+  font-weight: 700;
+  filter: none !important;
+  text-shadow: 0 2px 4px rgba(15, 2, 10, 0.95), 0 0 12px rgba(255, 90, 145, 0.6);
+}
+
+.magic-word:hover {
+  color: #fff2a6 !important;
+  filter: none !important;
+  text-shadow: 0 2px 6px rgba(15, 2, 10, 0.95),
+    0 0 16px rgba(255, 209, 102, 0.9);
+}
+
+/* Stage 8 (Shayari Page): "I love you merii jaan" & "Thank You" एकदम साफ़ और ब्राइट */
+.love-highlight,
+.love-highlight .magic-word {
+  color: #ffe270 !important;
+  font-weight: 700;
+  text-shadow: 0 2px 5px rgba(20, 2, 12, 0.98),
+    0 0 14px rgba(255, 77, 133, 0.75);
+}
+
+.thank-you-finale {
+  background: linear-gradient(
+    135deg,
+    rgba(64, 10, 42, 0.94),
+    rgba(26, 4, 22, 0.96)
+  );
+}
+
+.thank-you-text,
+.thank-you-text .magic-word {
+  color: #ffe57f !important;
+  font-weight: 700;
+  text-shadow: 0 2px 5px rgba(15, 2, 10, 0.98),
+    0 0 12px rgba(255, 110, 155, 0.7);
+}
+
+/* Stage 7 (Royal Scroll Card): हल्के बैकग्राउंड पर सभी शब्द गहरे और बोल्ड */
+.scroll-parchment .romantic-text {
+  color: #360c1d;
+}
+
+.scroll-parchment .magic-word {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #8a002e !important;
+  font-weight: 800;
+  filter: none !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 230, 0.45);
+}
+
+.scroll-parchment .magic-word:hover {
+  color: #b8003c !important;
+  text-shadow: 0 2px 6px rgba(138, 0, 46, 0.25);
+}
